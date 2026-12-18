@@ -47,7 +47,7 @@ public class Event {
         }
         Registration reg = new Registration(registrations.size() + 1, p, this, LocalDate.now());
         registrations.add(reg);
-        notifyObservers(p, "REGISTERED");
+        
     }
 
     public boolean isAlreadyRegistered(Participant p) {

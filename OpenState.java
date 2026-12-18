@@ -22,6 +22,7 @@ public class OpenState implements EventState {
         }
         if (event.getAvailableSeats() > 0) {
             event.confirmRegistration(p);
+            event.notifyObservers(p, "REGISTERED");
             if (event.getAvailableSeats() == 0) {
                 event.setState(new FullState(event));
             }
