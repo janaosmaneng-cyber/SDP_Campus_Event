@@ -139,12 +139,18 @@ public class Event {
         notifyObservers(null, "REGISTRATION_CLOSED");
     }
 
-    public void reopenRegistration() {
-        if (getAvailableSeats() > 0) {
-            this.state = new OpenState(this);
-        } else {
-            this.state = new FullState(this);
+   public void reopenRegistration() {
+    while (getAvailableSeats() > 0 && !waitingList.isEmpty()) {
+        Participant next = waitingList.pollNextParticipant();
+        if (next != null) {
+            confirmRegistration(next);
         }
-        notifyObservers(null, "REGISTRATION_REOPENED");
     }
+    if (getAvailableSeats() > 0) {
+        this.state = new OpenState(this);
+    } else {
+        this.state = new FullState(this);
+    }
+    notifyObservers(null, "REGISTRATION_REOPENED");
+}
 }

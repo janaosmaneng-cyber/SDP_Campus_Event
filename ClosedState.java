@@ -20,19 +20,11 @@ public class ClosedState implements EventState {
         return RegistrationResult.EVENT_CLOSED;
     }
 
-    @Override
-    public RegistrationResult cancel(Participant p) {
-        if (event.isCancellationConfirmed(p)) {
-            if (event.getAvailableSeats() > 0) {
-                event.setState(new OpenState(event));
-            }
-            return RegistrationResult.CANCELLED;
-        }
-        return RegistrationResult.NOT_REGISTERED;
+  public RegistrationResult cancel(Participant p) {
+    if (event.isCancellationConfirmed(p)) {
+        return RegistrationResult.CANCELLED; // stays CLOSED
     }
+    return RegistrationResult.NOT_REGISTERED;
+}
 
-    @Override
-    public String toString() {
-        return "CLOSED";
-    }
 }

@@ -17,13 +17,17 @@ public class FullState implements EventState {
 
     @Override
     public RegistrationResult register(Participant p) {
-        if (event.isAlreadyRegistered(p)) {
-            return RegistrationResult.ALREADY_REGISTERED;
-        }
-        event.getWaitingList().addParticipant(p);
-        event.notifyObservers(p, "ADDED_TO_WAITING_LIST");
-        return RegistrationResult.ADDED_TO_WAITING_LIST;
+    if (event.isAlreadyRegistered(p)) {
+        return RegistrationResult.ALREADY_REGISTERED;
     }
+    int before = event.getWaitingList().size();
+    event.getWaitingList().addParticipant(p);
+    if (event.getWaitingList().size() == before) {
+        return RegistrationResult.ALREADY_REGISTERED; // already waiting
+    }
+    event.notifyObservers(p, "ADDED_TO_WAITING_LIST");
+    return RegistrationResult.ADDED_TO_WAITING_LIST;
+}
 
     @Override
     public RegistrationResult cancel(Participant p) {
