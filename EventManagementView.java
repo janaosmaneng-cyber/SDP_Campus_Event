@@ -63,6 +63,7 @@ public class EventManagementView {
         }
 
         System.out.println("Event: " + event.getTitle());
+        System.out.println("Status: " + event.getState().getClass().getSimpleName().replace("State", "").toUpperCase());
         System.out.println("Capacity: " + event.getCapacity());
         System.out.println("Available Seats: " + event.getAvailableSeats());
     }
