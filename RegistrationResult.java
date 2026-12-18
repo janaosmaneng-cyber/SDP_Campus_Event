@@ -16,5 +16,6 @@ public enum RegistrationResult {
     NOT_ELIGIBLE,
     EVENT_CLOSED,
     CANCELLED,
-    NOT_REGISTERED
+    NOT_REGISTERED,
+    ALREADY_WAITING
 }
