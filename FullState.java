@@ -23,7 +23,7 @@ public class FullState implements EventState {
     int before = event.getWaitingList().size();
     event.getWaitingList().addParticipant(p);
     if (event.getWaitingList().size() == before) {
-        return RegistrationResult.ALREADY_REGISTERED; // already waiting
+        return RegistrationResult.ALREADY_WAITING; // already waiting
     }
     event.notifyObservers(p, "ADDED_TO_WAITING_LIST");
     return RegistrationResult.ADDED_TO_WAITING_LIST;
