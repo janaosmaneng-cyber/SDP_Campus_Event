@@ -1,0 +1,245 @@
+classDiagram
+direction TB
+
+namespace View {
+  class EventManagementView {
+    +displayEvents(events: List~Event~) void
+    +displayEventDetails(event: Event) void
+    +displayAvailableSeats(event: Event) void
+    +displayWaitingList(event: Event) void
+  }
+}
+
+namespace Controller {
+  class EventManagementController {
+    -view: EventManagementView
+    -facade: EventManagementFacade
+    +showEvents() void
+    +showEventDetails(eventId: int) void
+    +showAvailableSeats(eventId: int) void
+    +showWaitingList(eventId: int) void
+    +createEvent(id: int, title: String, date: LocalDate, capacity: int) void
+    +updateEventDate(eventId: int, newDate: LocalDate) void
+    +closeEvent(eventId: int) void
+    +reopenEvent(eventId: int) void
+    +register(p: Participant, eventId: int) RegistrationResult
+    +cancel(p: Participant, eventId: int) RegistrationResult
+  }
+}
+
+namespace Model {
+  class EventManagementFacade {
+    -system: EventManagementSystem
+    -service: RegistrationService
+    -commandHistory: List~Command~
+    +createEvent(id: int, title: String, date: LocalDate, capacity: int) Event
+    +getAllEvents() List~Event~
+    +getEventById(eventId: int) Event
+    +updateEventDate(eventId: int, newDate: LocalDate) void
+    +closeEvent(eventId: int) void
+    +reopenEvent(eventId: int) void
+    +register(p: Participant, eventId: int) RegistrationResult
+    +cancel(p: Participant, eventId: int) RegistrationResult
+    -executeCommand(command: Command) RegistrationResult
+  }
+  class EventManagementSystem {
+    -instance: EventManagementSystem
+    -allEvents: List~Event~
+    -EventManagementSystem()
+    +getInstance() EventManagementSystem
+    +createEvent(id: int, title: String, date: LocalDate, capacity: int) Event
+    +getAllEvents() List~Event~
+    +getEventById(eventId: int) Event
+  }
+  class Event {
+    -id: int
+    -title: String
+    -date: LocalDate
+    -capacity: int
+    -registrations: List~Registration~
+    -waitingList: WaitingList
+    -state: EventState
+    -observers: List~EventObserver~
+    +register(p: Participant) RegistrationResult
+    +cancel(p: Participant) RegistrationResult
+    +confirmRegistration(p: Participant) void
+    +isAlreadyRegistered(p: Participant) boolean
+    +isCancellationConfirmed(p: Participant) boolean
+    +getAvailableSeats() int
+    +getWaitingList() WaitingList
+    +getId() int
+    +getCapacity() int
+    +getTitle() String
+    +getDate() LocalDate
+    +setState(state: EventState) void
+    +getState() EventState
+    +updateDate(newDate: LocalDate) void
+    +addObserver(o: EventObserver) void
+    +removeObserver(o: EventObserver) void
+    +notifyObservers(p: Participant, action: String) void
+    +closeRegistration() void
+    +reopenRegistration() void
+  }
+  class Participant {
+    -id: int
+    -name: String
+    -email: String
+    -type: ParticipantType
+    +getId() int
+    +getName() String
+    +getEmail() String
+    +getType() ParticipantType
+  }
+  class Registration {
+    -id: int
+    -registrationDate: LocalDate
+    -status: RegistrationStatus
+    +cancel() void
+    +getStatus() RegistrationStatus
+    +getParticipant() Participant
+  }
+  class WaitingList {
+    -participants: Queue~Participant~
+    +addParticipant(p: Participant) void
+    +pollNextParticipant() Participant
+    +isEmpty() boolean
+    +size() int
+  }
+  class ParticipantType {
+    <<enumeration>>
+    STUDENT
+    STAFF
+  }
+  class RegistrationStatus {
+    <<enumeration>>
+    CONFIRMED
+    CANCELLED
+  }
+  class RegistrationResult {
+    <<enumeration>>
+    REGISTERED
+    ADDED_TO_WAITING_LIST
+    ALREADY_REGISTERED
+    ALREADY_WAITING
+    NOT_ELIGIBLE
+    EVENT_CLOSED
+    CANCELLED
+    NOT_REGISTERED
+  }
+  class RegistrationService {
+    -policies: Map~ParticipantType, RegistrationPolicy~
+    +register(p: Participant, e: Event) RegistrationResult
+    +cancel(p: Participant, e: Event) RegistrationResult
+  }
+  class RegistrationPolicy {
+    <<interface>>
+    +execute(p: Participant, e: Event) RegistrationResult
+  }
+  class StudentRegistrationPolicy {
+    +execute(p: Participant, e: Event) RegistrationResult
+  }
+  class StaffRegistrationPolicy {
+    +execute(p: Participant, e: Event) RegistrationResult
+  }
+  class EventState {
+    <<interface>>
+    +register(p: Participant) RegistrationResult
+    +cancel(p: Participant) RegistrationResult
+  }
+  class OpenState {
+    -event: Event
+    +register(p: Participant) RegistrationResult
+    +cancel(p: Participant) RegistrationResult
+  }
+  class FullState {
+    -event: Event
+    +register(p: Participant) RegistrationResult
+    +cancel(p: Participant) RegistrationResult
+  }
+  class ClosedState {
+    -event: Event
+    +register(p: Participant) RegistrationResult
+    +cancel(p: Participant) RegistrationResult
+  }
+  class EventObserver {
+    <<interface>>
+    +update(event: Event, p: Participant, action: String) void
+  }
+  class NotificationService {
+    +update(event: Event, p: Participant, action: String) void
+    +sendNotification(email: String, message: String) void
+  }
+  class ActivityLogger {
+    +update(event: Event, p: Participant, action: String) void
+  }
+  class Command {
+    <<interface>>
+    +execute() RegistrationResult
+  }
+  class RegisterCommand {
+    -service: RegistrationService
+    -participant: Participant
+    -event: Event
+    +execute() RegistrationResult
+  }
+  class CancelRegistrationCommand {
+    -service: RegistrationService
+    -participant: Participant
+    -event: Event
+    +execute() RegistrationResult
+  }
+}
+
+
+
+EventManagementController --> EventManagementView
+EventManagementController --> EventManagementFacade
+EventManagementView ..> Event : displays
+
+EventManagementFacade --> EventManagementSystem
+EventManagementFacade --> RegistrationService
+EventManagementFacade o-- "0..*" Command : commandHistory
+EventManagementFacade ..> RegisterCommand : creates
+EventManagementFacade ..> CancelRegistrationCommand : creates
+EventManagementSystem "1" o-- "0..*" Event
+
+Event "1" *-- "0..*" Registration
+Event "1" *-- "1" WaitingList
+Registration --> "1" Participant
+Registration --> "1" Event
+Registration --> RegistrationStatus
+WaitingList --> "0..*" Participant
+Participant --> ParticipantType
+
+Event --> "1" EventState
+EventState <|.. OpenState
+EventState <|.. FullState
+EventState <|.. ClosedState
+OpenState --> Event
+FullState --> Event
+ClosedState --> Event
+
+Event o-- "0..*" EventObserver
+EventObserver <|.. NotificationService
+EventObserver <|.. ActivityLogger
+
+RegistrationService --> "2" RegistrationPolicy
+RegistrationPolicy <|.. StudentRegistrationPolicy
+RegistrationPolicy <|.. StaffRegistrationPolicy
+
+Command <|.. RegisterCommand
+Command <|.. CancelRegistrationCommand
+RegisterCommand --> RegistrationService
+CancelRegistrationCommand --> RegistrationService
+RegisterCommand --> Event
+RegisterCommand --> Participant
+CancelRegistrationCommand --> Event
+CancelRegistrationCommand --> Participant
+EventState ..> RegistrationResult : returns
+Event ..> RegistrationResult : returns
+RegistrationPolicy ..> RegistrationResult : returns
+RegistrationService ..> RegistrationResult : returns
+Command ..> RegistrationResult : returns
+EventManagementFacade ..> RegistrationResult : returns
+EventManagementController ..> RegistrationResult : returns
+
